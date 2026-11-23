@@ -50,7 +50,7 @@ El comando imprime procesados, válidas, a revisar, inválidas y los totales esp
 - Respeta la clasificación que el técnico ya digitó en el formato (canal B2B/B2C, producto, tipo de gasto): usa `--b2b`, `--productos` y `--tipos` para reproducirla en lugar de imponer la tuya. Si el Anexo ya trae un criterio, ese manda.
 - El comando avisa los **huecos de numeración** en ventas (p. ej. falta la 099): pregunta si es una factura anulada (debe constar como INVÁLIDA, cliente "ANULADA") o no entregada.
 - Un solo PDF con varias facturas (con páginas de totales desbordadas) se separa solo; el ZIP renombrado trae cada factura con sus páginas.
-- Para llenar Informe mensual y Estado de resultados: costos de producción = COSTO OPERATIVO sin IVA; gastos administrativos y de ventas por TIPO GASTO sin IVA; ingresos = ventas sin IVA. Entrega los valores al técnico para que los digite; no edites el .xlsm.
+- Para llenar Informe mensual y Estado de resultados: costos de producción = COSTO OPERATIVO sin IVA; gastos administrativos y de ventas por TIPO GASTO sin IVA; ingresos = ventas sin IVA. Para llenar el .xlsm usa el comando `informe` (sección siguiente); no lo edites a mano ni ejecutes sus macros.
 - Número del anexo `ING-EXPOST-<ABREV>-NN`: NN es el mes de seguimiento **de ese emprendimiento** (se deduce de la carpeta o del formato, p. ej. "Mes 4 Agosto" para KAMIMO), no el mes del contrato ni el de otro emprendimiento.
 
 ## Acta de reunión mensual (procedimiento del técnico)
@@ -84,6 +84,18 @@ Existe un agente aparte, `acta-finiquito`, en el equipo del técnico (Windows): 
 - **Sin movimiento ≠ sin datos:** KALIMERA y TEACOMPAÑO (pausa estratégica) se redactan como "$0,00, sin movimiento económico", no como mes sin información.
 - **Criterios que se repitieron:** informe vacío → pedir el lleno antes del acta; cifras del acta = cifras del informe corregido (p. ej. LUNA MIA tenía 3 facturas repetidas; SOLUCIONES CBD omitía la planilla del IESS por rango fijo); avisar de gastos de la propia representante (parte relacionada), servicios de otros períodos y comprobantes no electrónicos; los compromisos específicos son propuesta y el técnico los confirma.
 - **Informe mensual (.xlsm) del técnico:** al llenarlo, ampliar los rangos de las fórmulas del INFORME MENSUAL y la tabla del Anexo 1 (el modelo trae 15 filas en ingresos). Editar con openpyxl `keep_vba=True` y Pillow disponible (`pip install --target`) para conservar logos y macros; avisar que las macros no se probaron.
+
+## Informe mensual .xlsm del técnico — tarea repetitiva (`fonquito informe`)
+
+Con solo recibir el **.xlsm del emprendimiento** (el modelo trae Carátula, Anexo 1, Anexo 2, Anexo 3, Informe mensual y Estado de resultados) y las facturas, el informe sale completo. Flujo fijo, sin preguntar nada más que lo que falte:
+
+1. **Validar** ventas y gastos del mes (`validar --tipo venta` y `--tipo gasto`, con `--pdfs`); entregar los Excel y los ZIP renombrados como siempre.
+2. **Llenar el informe** con esos Excel (el comando edita una copia con openpyxl `keep_vba`, amplía o reduce las filas de las tablas Table_1/Table_2, baja totales y firmas, y ajusta los rangos SUMIF del INFORME MENSUAL; Estado de resultados y Carátula se alimentan solos por fórmulas):
+   `python3 -W ignore -m fonquito informe --formato "<xlsm recibido>" --ventas Ventas_<Mes>_<EMP>.xlsx --gastos Gastos_<Mes>_<EMP>.xlsx --salida "<NN. Informe <Mes> <Emp>.xlsm>" [--manual "dd/mm/aaaa|ruc|factura|proveedor|descripción|TIPO|subtotal|iva"] [--descripciones "factura=texto"] [--tipos-gasto "factura=TIPO"] [--anexo3-texto "…"]`
+3. **Comprobantes no electrónicos** (notas de venta, recibos) no se validan: se agregan con `--manual` solo si el técnico entregó el comprobante o el dato; si el informe del emprendedor ya los traía y no hay respaldo, mantenerlos y avisar que falta el comprobante (ej. FAROLA oct. 2026: $750,00 Camilo Escobar Porras 001-001-000102).
+4. **Descripciones y tipos:** el comando normaliza combustible (EXTRA/SUPER/DIÉSEL → COMBUSTIBLE) y clasifica por palabras; lo que no sea obvio se fija con `--descripciones`/`--tipos-gasto`. La descripción debe decir lo que dice la factura, no lo que escribió el emprendedor (FAROLA rotulaba como combustible alimentos, un libro y herrajes). Costo operativo = solo lo del giro; publicidad/auspicios, alimentos, entradas y libros → GASTO VENTAS.
+5. **Anexo 3:** lo cualitativo (estado actual, empleo, nuevos productos, inversiones, logros) lo escribe el emprendedor/técnico; si A13 está vacío el comando redacta un párrafo con cifras. Nunca pisar el texto existente; revisar que no contradiga las facturas.
+6. **Comprobar antes de entregar:** convertir a PDF con LibreOffice y verificar que TOTAL FACTURACIÓN ingresos/gastos, costos de producción, gastos administrativos, de ventas y utilidad coincidan con los Excel validados; mes y período de la Carátula correctos (octubre = NOVENO en el contrato 2026). Avisar siempre que las macros no se probaron y listar los comprobantes REVISAR (partes relacionadas, uso personal, otro período).
 
 ## Reglas de datos que no debes olvidar
 

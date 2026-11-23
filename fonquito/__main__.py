@@ -75,6 +75,18 @@ def cmd_validar(a):
     return 0
 
 
+def cmd_informe(a):
+    from .informe import llenar
+    kv = lambda lst: dict(x.split("=", 1) for x in (lst or []) if "=" in x)
+    r = llenar(a.formato, a.ventas, a.gastos, a.salida, a.manual or [], kv(a.descripciones), kv(a.tipos_gasto), a.anexo3_texto)
+    print(f"Informe: {a.salida}")
+    print(f"Ventas {r['ventas']} (sin IVA {r['ingresos']:.2f}) | gastos {r['gastos']} (sin IVA {r['gastos_total']:.2f}) | resultado {r['resultado']:.2f}")
+    print("Por tipo:", {k: round(v, 2) for k, v in r["por_tipo"].items()})
+    for x in r["registros_gasto"]:
+        print(f"  {x[0]:%d/%m} {x[2]} {x[3][:32]:32} {x[4][:34]:34} {x[6]:21} {x[7]:9.2f}")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="fonquito")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -104,6 +116,16 @@ def main(argv=None):
                    help="ventas: valor de la columna INGRESO PROYECTO (NO APLICA si no son ingresos del proyecto)")
     v.add_argument("--b2b", nargs="*", help="ventas: textos (nombre o RUC) de clientes con canal VENTAS B2B")
     v.set_defaults(fn=cmd_validar)
+    i = sub.add_parser("informe", help="llena el informe mensual .xlsm (anexos 1-3, informe y estado de resultados) con los Excel validados")
+    i.add_argument("--formato", required=True, help=".xlsm del técnico (se edita una copia)")
+    i.add_argument("--ventas", required=True, help="Ventas_*.xlsx validado")
+    i.add_argument("--gastos", required=True, help="Gastos_*.xlsx validado")
+    i.add_argument("--salida", required=True)
+    i.add_argument("--manual", nargs="*", help='gasto no electrónico: "dd/mm/aaaa|ruc|factura|proveedor|descripción|TIPO|subtotal|iva"')
+    i.add_argument("--descripciones", nargs="*", help='"factura=descripción" que sustituye la leída del PDF (ventas o gastos)')
+    i.add_argument("--tipos-gasto", nargs="*", help='"factura=COSTO OPERATIVO|GASTO ADMINISTRATIVO|GASTO VENTAS"')
+    i.add_argument("--anexo3-texto", help="texto de Estado actual (Anexo 3 A13); si falta y está vacío, se redacta con cifras")
+    i.set_defaults(fn=cmd_informe)
     a = ap.parse_args(argv)
     return a.fn(a)
 

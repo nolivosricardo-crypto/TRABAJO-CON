@@ -87,6 +87,15 @@ def cmd_informe(a):
     return 0
 
 
+def cmd_inventario(a):
+    from .inventario import generar, leer_items
+    items = leer_items(a.items)
+    n = generar(items, a.salida, a.emprendimiento, a.ruc, a.emprendedor, a.lugar, a.fecha, a.maps or "", a.acta or "",
+                a.estado, a.convocatoria, a.anio, a.asesor, a.evidencia or "")
+    print(f"Inventario: {a.salida} | {n} comprobantes")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="fonquito")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -126,6 +135,22 @@ def main(argv=None):
     i.add_argument("--tipos-gasto", nargs="*", help='"factura=COSTO OPERATIVO|GASTO ADMINISTRATIVO|GASTO VENTAS"')
     i.add_argument("--anexo3-texto", help="texto de Estado actual (Anexo 3 A13); si falta y está vacío, se redacta con cifras")
     i.set_defaults(fn=cmd_informe)
+    iv = sub.add_parser("inventario", help="elabora el inventario de bienes y servicios del capital semilla (anexo de la ficha de visita)")
+    iv.add_argument("--items", required=True, help="CSV/XLSX con columnas comprobante, detalle, [serie, estado, ubicacion, evidencia, observaciones]")
+    iv.add_argument("--emprendimiento", required=True)
+    iv.add_argument("--ruc", required=True)
+    iv.add_argument("--emprendedor", required=True)
+    iv.add_argument("--lugar", required=True, help="lugar de levantamiento (dirección del negocio)")
+    iv.add_argument("--fecha", required=True, help='fecha de la visita en texto, p. ej. "20 de agosto 2026"')
+    iv.add_argument("--maps", help="enlace de Google Maps del negocio (ubicación por defecto)")
+    iv.add_argument("--acta", help='p. ej. "Acta de Transacción s/n, suscrita el 29 de julio de 2025"')
+    iv.add_argument("--estado", default="En curso")
+    iv.add_argument("--evidencia", help="evidencia por defecto")
+    iv.add_argument("--convocatoria", default="QUITO MUJER")
+    iv.add_argument("--anio", default="2024")
+    iv.add_argument("--asesor", default="Ricardo Nolivos Cardoso")
+    iv.add_argument("--salida", required=True)
+    iv.set_defaults(fn=cmd_inventario)
     a = ap.parse_args(argv)
     return a.fn(a)
 

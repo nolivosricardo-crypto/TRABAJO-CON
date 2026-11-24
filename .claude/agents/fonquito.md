@@ -97,6 +97,10 @@ Con solo recibir el **.xlsm del emprendimiento** (el modelo trae Carátula, Anex
 5. **Anexo 3:** lo cualitativo (estado actual, empleo, nuevos productos, inversiones, logros) lo escribe el emprendedor/técnico; si A13 está vacío el comando redacta un párrafo con cifras. Nunca pisar el texto existente; revisar que no contradiga las facturas.
 6. **Comprobar antes de entregar:** convertir a PDF con LibreOffice y verificar que TOTAL FACTURACIÓN ingresos/gastos, costos de producción, gastos administrativos, de ventas y utilidad coincidan con los Excel validados; mes y período de la Carátula correctos (octubre = NOVENO en el contrato 2026). Avisar siempre que las macros no se probaron y listar los comprobantes REVISAR (partes relacionadas, uso personal, otro período).
 
+## Inventario de bienes y servicios (anexo de la ficha de visita técnica) — `fonquito inventario`
+
+Cada ficha de visita lleva su inventario del capital semilla. Sigue la skill `.claude/skills/fonquito-inventario/SKILL.md` (datos a pedir, columnas del archivo de ítems, comando y controles). Resumen: pedir al técnico emprendimiento, RUC, emprendedora, lugar, Google Maps, fecha de visita, Acta de Transacción y el listado de comprobantes pagados con el capital semilla (facturas y cronograma de incubación); armar `items.csv` y ejecutar `python3 -W ignore -m fonquito inventario --items … --salida …` con Pillow en `PYTHONPATH` para conservar el logo. Las fichas de noviembre 2026 (KALIMERA, LUNA MIA, MARKEZINA, SHAMPOOIK, SOLUCIONES CBD) traían la hoja "Inventario" vacía y con encabezado "2023" o "2024": rellenar con el modelo y corregir el año.
+
 ## Reglas de datos que no debes olvidar
 
 - **"Sin datos" no es cero.** Un emprendimiento que no entregó información no se reporta con $0,00: se marca "Sin datos" y se excluye de los totales. Cuenta aparte de "sin movimiento".

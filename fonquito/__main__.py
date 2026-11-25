@@ -89,7 +89,13 @@ def cmd_informe(a):
 
 def cmd_inventario(a):
     from .inventario import generar, leer_items
-    items = leer_items(a.items)
+    if not a.informe and not a.items:
+        raise SystemExit("indica --informe (docx del informe final) o --items (csv/xlsx)")
+    if a.informe:
+        from .inventario import leer_informe_docx
+        items = [{"comprobante": c, "detalle": d, "estado": e, "observaciones": o} for c, d, e, o in leer_informe_docx(a.informe)]
+    else:
+        items = leer_items(a.items)
     n = generar(items, a.salida, a.emprendimiento, a.ruc, a.emprendedor, a.lugar, a.fecha, a.maps or "", a.acta or "",
                 a.estado, a.convocatoria, a.anio, a.asesor, a.evidencia or "")
     print(f"Inventario: {a.salida} | {n} comprobantes")
@@ -136,7 +142,8 @@ def main(argv=None):
     i.add_argument("--anexo3-texto", help="texto de Estado actual (Anexo 3 A13); si falta y está vacío, se redacta con cifras")
     i.set_defaults(fn=cmd_informe)
     iv = sub.add_parser("inventario", help="elabora el inventario de bienes y servicios del capital semilla (anexo de la ficha de visita)")
-    iv.add_argument("--items", required=True, help="CSV/XLSX con columnas comprobante, detalle, [serie, estado, ubicacion, evidencia, observaciones]")
+    iv.add_argument("--informe", help="informe final de ejecución (.docx): toma Factura No. y Detalle de la inversión de la tabla VII")
+    iv.add_argument("--items", help="CSV/XLSX con columnas comprobante, detalle, [serie, estado, ubicacion, evidencia, observaciones]")
     iv.add_argument("--emprendimiento", required=True)
     iv.add_argument("--ruc", required=True)
     iv.add_argument("--emprendedor", required=True)

@@ -46,6 +46,52 @@ def leer_items(ruta):
     return out
 
 
+SERVICIOS = ("rebranding", "asesor", "servicios", "audio", "representación", "representante", "reformulación", "notificación",
+             "registro", "análisis", "packaging", "diseño", "instalaciones eléctricas", "contable", "senadi", "tasa", "desarrollo",
+             "capacitación", "marketing", "publicidad", "estrategia", "consultor", "profesional", "mentor", "fee", "abrigos",
+             "videos", "sublimación", "fotograf", "tapizado", "página web", "alojamiento", "pauta", "honorarios", "iso 9001",
+             "legal", "eventos", "adecuaciones en bodega", "construcción", "producción de prendas")
+
+
+def leer_informe_docx(ruta):
+    """Lee la tabla 'Ejecución presupuestaria' del informe final (.docx): devuelve [(comprobante, detalle, estado, observaciones)].
+    Columnas usadas: 'Factura No.' y 'Detalle de la inversión' (más el detalle de la factura si el de la inversión es genérico)."""
+    import docx
+    n = lambda x: re.sub(r"\s+", " ", x.text.strip())
+    d = docx.Document(ruta)
+    tablas = [t for t in d.tables if "detalle de la inv" in n(t.rows[0].cells[1]).lower()]
+    if not tablas:
+        raise SystemExit("No se encontró la tabla con 'Detalle de la inversión' en el .docx")
+    out = []
+    for tabla in tablas:
+        hdr = [n(c).lower() for c in tabla.rows[0].cells]
+        fi = next(i for i, h in enumerate(hdr) if h.startswith("factura"))
+        for r in tabla.rows:
+            c = r.cells
+            inv, fa, fac = n(c[1]), n(c[2]), re.sub(r"^(no\.?:?|\.)\s*", "", n(c[fi]), flags=re.I)
+            if (not inv or inv.lower().startswith(("detalle", "subtotal", "valor", "porcentaje", "04 de", "mes de"))
+                    or n(c[0]).lower().startswith(("concepto", "subtotal")) or not re.search(r"\d", fac)):
+                continue
+            fac = re.sub(r"\s*-\s*", "-", fac)
+            if len(inv) > 110:
+                inv = fa
+            elif fa and inv.lower().rstrip(".") != fa.lower().rstrip(".") and len(inv) < 60 and not fa.lower().startswith(inv.lower()[:20]):
+                inv = f"{inv}: {fa[:110]}"
+            if inv.isupper() and len(inv) > 3:
+                inv = inv[:1] + inv[1:].lower()
+            low = inv.lower()
+            if "empretec" in low:
+                est, obs = "Certificado", "Certificado"
+            elif any(k in low for k in SERVICIOS):
+                est, obs = "Realizado", "Factura"
+            else:
+                est, obs = "Verificado", "Factura"
+            if re.match(r"(s-?\d|nota de venta|nv)", fac, re.I):
+                obs = "Comprobante SENADI" if fac.upper().startswith("S") and "senadi" in low else "Nota de venta"
+            out.append((fac, inv, est, obs))
+    return out
+
+
 def generar(items, salida, emprendimiento, ruc, emprendedor, lugar, fecha, maps="", acta="", estado="En curso",
             convocatoria="QUITO MUJER", anio="2024", asesor="Ricardo Nolivos Cardoso", evidencia=""):
     wb = openpyxl.load_workbook(PLANTILLA)

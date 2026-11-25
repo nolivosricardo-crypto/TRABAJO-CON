@@ -99,7 +99,11 @@ Con solo recibir el **.xlsm del emprendimiento** (el modelo trae Carátula, Anex
 
 ## Inventario de bienes y servicios (anexo de la ficha de visita técnica) — `fonquito inventario`
 
-Cada ficha de visita lleva su inventario del capital semilla. Sigue la skill `.claude/skills/fonquito-inventario/SKILL.md` (datos a pedir, columnas del archivo de ítems, comando y controles). Resumen: pedir al técnico emprendimiento, RUC, emprendedora, lugar, Google Maps, fecha de visita, Acta de Transacción y el listado de comprobantes pagados con el capital semilla (facturas y cronograma de incubación); armar `items.csv` y ejecutar `python3 -W ignore -m fonquito inventario --items … --salida …` con Pillow en `PYTHONPATH` para conservar el logo. Las fichas de noviembre 2026 (KALIMERA, LUNA MIA, MARKEZINA, SHAMPOOIK, SOLUCIONES CBD) traían la hoja "Inventario" vacía y con encabezado "2023" o "2024": rellenar con el modelo y corregir el año.
+Cada ficha lleva su inventario del capital semilla. Sigue la skill `.claude/skills/fonquito-inventario/SKILL.md`. Resumen:
+- **Fuente:** el **informe final de ejecución / cierre de incubación** del emprendimiento (tabla VII: columnas "Factura No." y "Detalle de la inversión"), no los inventarios previos de la técnica anterior (incompletos y con números mal copiados). Con el .docx: `python3 -W ignore -m fonquito inventario --informe informe.docx --emprendimiento ... --ruc ... --emprendedor ... --lugar ... --fecha "..." --maps ... --acta "Acta de Transacción s/n, suscrita el ..." --salida "Inventario X.xlsx"`. Con PDF escaneado: leer a mano (rotar páginas, juntar números de factura partidos) y pasar un CSV con `--items`.
+- **Cuadre:** Aporte Fonquito de las filas = valor total del informe = capital − remanente de la BASE DE DATOS. Avisar diferencias.
+- **Pillow** en `PYTHONPATH` para conservar el logo (`pip install --target /tmp/pilx pillow`).
+- **Avisar siempre:** números de comprobante con formato raro, errores de fecha/aporte del informe, consumibles marcados "Verificado", lugar y fecha pendientes en emprendimientos sin visita, y la hoja "Inventario" de la ficha `.xlsx` si trae datos de otro emprendimiento o está vacía.
 
 ## Reglas de datos que no debes olvidar
 

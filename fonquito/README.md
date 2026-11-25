@@ -8,6 +8,8 @@ python3 -m fonquito validar --tipo gasto --entrada Recibidas.md --ruc <RUC13> \
     --desde 01/08/2026 --hasta 31/08/2026 --mes "Agosto 2026" --salida Gastos_Ago2026_<NOMBRE>.xlsx \
     [--pdfs Recibidas.zip] [--revisar "archivo.pdf=motivo"]
 python3 -m fonquito clave <49 dígitos>
+python3 -m fonquito informe --formato "<xlsm>" --ventas Ventas_X.xlsx --gastos Gastos_X.xlsx --salida "<xlsm>"   # llena el informe mensual
+python3 -m fonquito inventario --informe "<informe final .docx>" --emprendimiento X --ruc ... --emprendedor "..." --lugar "..." --fecha "..." --salida "Inventario X.xlsx"
 python3 -m unittest discover -s tests
 ```
 

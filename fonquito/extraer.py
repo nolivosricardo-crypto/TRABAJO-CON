@@ -123,7 +123,7 @@ def extraer_campos(texto: str, archivo: str = "") -> dict:
         d["proveedor"] = m.group(1).strip() if m else None
 
     m = _buscar(r"Raz[oó]n Social / Nombres y Apellidos:?\s*([^\n]+)", texto)
-    d["receptor"] = m.group(1).strip() if m else None
+    d["receptor"] = re.sub(r"\s+Gu[ií]a\s+Remisi[oó]n:?.*$", "", m.group(1).strip()) if m else None   # quita "Guía Remisión:" pegado
     if d["receptor"] is None:   # "Razón Social: NOMBRE Teléfono: N" (el nombre no incluye lo que sigue en la línea)
         m = _buscar(r"Raz[oó]n Social:\s*(.+?)(?:\s+Tel[eé]fono:.*|\s+RUC/CI:.*)?$", texto, re.M)
         if m and m.group(1).strip() and "Emisor" not in m.group(1):
